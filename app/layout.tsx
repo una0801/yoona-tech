@@ -3,6 +3,7 @@ import { ThemeProvider } from "@/components/contexts/theme-provider";
 import { Navbar } from "@/components/navbar";
 import { Space_Mono } from "next/font/google";
 import { Footer } from "@/components/footer";
+import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -53,6 +54,7 @@ export default function RootLayout({
           </main>
           <Footer />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
