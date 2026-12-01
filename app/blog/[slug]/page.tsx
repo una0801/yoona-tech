@@ -1,11 +1,12 @@
 import { Typography } from "@/components/typography";
 import { buttonVariants } from "@/components/ui/button";
-import { Author, getAllBlogStaticPaths, getBlogForSlug } from "@/lib/markdown";
+import { Author, BlogMdxFrontmatter, getAllBlogStaticPaths, getBlogForSlug } from "@/lib/markdown";
+import { SITE_URL } from "@/lib/site";
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { formatDate } from "@/lib/utils";
+import { formatDate, stringToDate } from "@/lib/utils";
 import Image from "next/image";
 
 type PageProps = {
@@ -22,9 +23,37 @@ export async function generateMetadata(props: PageProps) {
   const res = await getBlogForSlug(slug);
   if (!res) return null;
   const { frontmatter } = res;
+  const { title, description, cover } = frontmatter;
+  const url = `/blog/${slug}`;
+  const image = `${SITE_URL}${cover}`;
   return {
-    title: frontmatter.title,
-    description: frontmatter.description,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url,
+      images: [image],
+      publishedTime: stringToDate(frontmatter.date).toISOString(),
+      authors: frontmatter.authors.map((a) => a.username),
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
+
+// 검색엔진용 BlogPosting 구조화 데이터
+function blogJsonLd(slug: string, fm: BlogMdxFrontmatter) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: fm.title,
+    description: fm.description,
+    image: `${SITE_URL}${fm.cover}`,
+    datePublished: stringToDate(fm.date).toISOString(),
+    author: fm.authors.map((a) => ({ "@type": "Person", name: a.username, url: a.handleUrl })),
+    mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
   };
 }
 
@@ -45,6 +74,10 @@ export default async function BlogPage(props: PageProps) {
   if (!res) notFound();
   return (
     <div className="lg:w-[60%] sm:[95%] md:[75%] mx-auto">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd(slug, res.frontmatter)) }}
+      />
       <Link
         className={buttonVariants({
           variant: "link",
@@ -70,7 +103,7 @@ export default async function BlogPage(props: PageProps) {
         <div className="w-full mb-7">
           <Image
             src={res.frontmatter.cover}
-            alt="cover"
+            alt={res.frontmatter.title}
             width={700}
             height={400}
             className="w-full h-[400px] rounded-md border object-cover"

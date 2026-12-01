@@ -4,6 +4,7 @@ import { Navbar } from "@/components/navbar";
 import { Space_Mono } from "next/font/google";
 import { Footer } from "@/components/footer";
 import "@/styles/globals.css";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const monoFont = Space_Mono({
   subsets: ["latin"],
@@ -13,9 +14,10 @@ const monoFont = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Unademy",
-  metadataBase: new URL("https://unademy.vercel.app/"),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  metadataBase: new URL(SITE_URL),
   description: "CS·Backend·Kubernetes·AWS·AI 학습 노트",
+  openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website" },
   icons: {
     icon: "/favicon.png", 
   },
