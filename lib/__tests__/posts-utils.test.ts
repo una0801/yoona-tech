@@ -17,7 +17,6 @@ function post(p: Partial<PostMeta>): PostMeta {
     category: "backend",
     date: new Date("2020-01-01"),
     tags: [],
-    readingTime: 1,
     ...p,
   };
 }

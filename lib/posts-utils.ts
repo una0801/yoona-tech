@@ -6,7 +6,6 @@ export type PostMeta = {
   date: Date;
   tags: string[];
   series?: string;
-  readingTime: number; // 분
 };
 
 export function computeDate(frontmatterDate: unknown, mtime: Date): Date {

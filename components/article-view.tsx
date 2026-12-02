@@ -36,9 +36,6 @@ export async function ArticleView({
           <p className="-mt-4 text-muted-foreground text-[16.5px]">
             {res.frontmatter.description}
           </p>
-          {meta && (
-            <p className="-mt-2 text-sm una-accent">{meta.readingTime} min read</p>
-          )}
           {meta && meta.tags.length > 0 && (
             <div className="not-prose mt-3 flex flex-wrap gap-2">
               {meta.tags.map((t) => (
