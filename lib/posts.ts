@@ -4,7 +4,6 @@ import path from "path";
 import { promises as fs } from "fs";
 import matter from "gray-matter";
 import { ROUTES, page_routes } from "./routes-config";
-import { readingTime } from "./reading-time";
 import { getNavTree } from "./nav-server";
 import {
   computeDate,
@@ -33,7 +32,7 @@ async function walk(dir: string, base: string, category: string, acc: PostMeta[]
     } else if (e.name === "index.mdx") {
       const raw = await fs.readFile(p, "utf-8");
       const stat = await fs.stat(p);
-      const { data, content } = matter(raw);
+      const { data } = matter(raw);
       const fm = data as {
         title?: string;
         description?: string;
@@ -51,7 +50,6 @@ async function walk(dir: string, base: string, category: string, acc: PostMeta[]
         date: computeDate(fm.date, stat.mtime),
         tags: parseTags(fm.tags),
         series: fm.series || undefined,
-        readingTime: readingTime(content),
       });
     }
   }
